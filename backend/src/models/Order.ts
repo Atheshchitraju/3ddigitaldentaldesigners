@@ -2,6 +2,13 @@ import mongoose from "mongoose";
 
 const orderSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+
     name: {
       type: String,
       required: true,
@@ -271,6 +278,9 @@ const orderSchema = new mongoose.Schema(
 // ==========================
 // Performance Indexes
 // ==========================
+
+// Cross-device customer order lookups
+orderSchema.index({ userId: 1, createdAt: -1 });
 
 // Search orders by clinic
 orderSchema.index({ clinic: 1 });

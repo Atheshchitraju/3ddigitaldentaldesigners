@@ -6,6 +6,7 @@ import {
   getBookingById,
   getAvailableSlots,
   cancelBooking,
+  trackScannerBooking,
 } from "../controllers/bookingController";
 import { userAuthMiddleware } from "../middleware/userAuthMiddleware";
 
@@ -16,6 +17,8 @@ router.post("/", userAuthMiddleware, createBooking);
 router.get("/", userAuthMiddleware, getBookings);
 
 router.get("/slots", getAvailableSlots);
+
+router.get("/:bookingId/track", userAuthMiddleware, trackScannerBooking);
 
 router.get("/:id", userAuthMiddleware, getBookingById);
 

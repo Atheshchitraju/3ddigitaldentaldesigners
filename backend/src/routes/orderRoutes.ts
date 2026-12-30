@@ -1,43 +1,54 @@
-
 import express from "express";
 
 import {
-    authMiddleware,
-    requireRole,
+  authMiddleware,
+  requireRole,
 } from "../middleware/authMiddleware";
+import { userAuthMiddleware } from "../middleware/userAuthMiddleware";
 
 import {
-    createOrder,
-    getOrders,
-    getOrderById,
-    updateOrderStatus,
+  createOrder,
+  getMyOrders,
+  getOrders,
+  getOrderById,
+  getOrderTracking,
+  updateOrderStatus,
 } from "../controllers/orderController";
 
 const router = express.Router();
 
-// Public order creation
+// Public/authenticated order creation (attaches userId when Bearer token is present)
 router.post("/", createOrder);
+
+// Authenticated customer order history (must stay above /:id)
+router.get("/my-orders", userAuthMiddleware, getMyOrders);
 
 // Admin-only order management
 router.get(
-    "/",
-    authMiddleware,
-    requireRole("admin"),
-    getOrders
+  "/",
+  authMiddleware,
+  requireRole("admin"),
+  getOrders,
 );
 
 router.get(
-    "/:id",
-    authMiddleware,
-    requireRole("admin"),
-    getOrderById
+  "/:orderId/track",
+  userAuthMiddleware,
+  getOrderTracking,
+);
+
+router.get(
+  "/:id",
+  authMiddleware,
+  requireRole("admin"),
+  getOrderById,
 );
 
 router.put(
-    "/:id",
-    authMiddleware,
-    requireRole("admin"),
-    updateOrderStatus
+  "/:id",
+  authMiddleware,
+  requireRole("admin"),
+  updateOrderStatus,
 );
 
 export default router;

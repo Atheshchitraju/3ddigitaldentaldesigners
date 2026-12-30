@@ -22,6 +22,8 @@ import partnerApplicationRoutes from "./routes/partnerApplicationRoutes";
 import chatRoutes from "./routes/chatRoutes";
 import userAuthRoutes from "./routes/userAuthRoutes";
 import eventRegistrationRoutes from "./routes/eventRegistrationRoutes";
+import notificationRoutes from "./routes/notificationRoutes";
+import { adminRouter, agentRouter } from "./routes/scannerStaffRoutes";
 const app = express();
 
 connectDB();
@@ -50,6 +52,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/user-auth", userAuthRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/device", deviceRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/admin", adminRouter);
+app.use("/api/agent", agentRouter);
 
 app.use("/api/bookings", bookingRoutes);
 

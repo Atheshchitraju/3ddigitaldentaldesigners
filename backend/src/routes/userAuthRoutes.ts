@@ -4,6 +4,7 @@ import {
   registerUser,
   loginUser,
   getCurrentUser,
+  updateCurrentUser,
   forgotPassword,
   resetPassword,
 } from "../controllers/userAuthController";
@@ -21,5 +22,7 @@ router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 
 router.get("/me", userAuthMiddleware, getCurrentUser);
+
+router.patch("/me", userAuthMiddleware, updateCurrentUser);
 
 export default router;

@@ -1,5 +1,11 @@
 import mongoose, { Document, Schema } from "mongoose";
 
+export interface IUserPreferences {
+  language: string;
+  pushEnabled: boolean;
+  orderUpdates: boolean;
+}
+
 export interface IUser extends Document {
   name: string;
   email: string;
@@ -8,6 +14,10 @@ export interface IUser extends Document {
   accountType: "Clinic" | "Dental Lab";
   organizationName?: string;
   city?: string;
+
+  clinicAddress?: string;
+  avatarUrl?: string;
+  preferences?: IUserPreferences;
 
   googleId?: string;
   authProvider: "local" | "google";
@@ -64,6 +74,33 @@ const userSchema = new Schema<IUser>(
       type: String,
       trim: true,
       default: "",
+    },
+
+    clinicAddress: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    avatarUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    preferences: {
+      language: {
+        type: String,
+        default: "en",
+      },
+      pushEnabled: {
+        type: Boolean,
+        default: true,
+      },
+      orderUpdates: {
+        type: Boolean,
+        default: true,
+      },
     },
 
     googleId: {

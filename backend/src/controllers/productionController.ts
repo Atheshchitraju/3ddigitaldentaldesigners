@@ -3,12 +3,9 @@ import Order from "../models/Order";
 import Employee from "../models/Employee";
 import { generateProductionReport } from "../utils/generateProductionReport";
 import { sendProductionReportEmail } from "../utils/sendEmail";
+import { PUSH_TEMPLATES } from "../services/pushTemplates";
+import { dispatchPushToFilter, notifySafe } from "../services/expoPush";
 
-/**
- * Ensures order.production exists before it's read or written.
- * Needed because orders created before the `production` field was added
- * to the schema won't have it populated on existing documents.
- */
 function ensureProduction(order: any) {
   if (!order.production) {
     order.production = {
@@ -67,9 +64,6 @@ function ensureProduction(order: any) {
   return order.production;
 }
 
-/**
- * Appends a timestamped entry to production.activity.
- */
 function addActivity(
   production: any,
   stage: string,
@@ -144,13 +138,24 @@ async function updateEmployeeWorkingStatus(
   );
 }
 
+function notifyOrderCustomer(
+  order: any,
+  template: { title: string; body: string; channelId?: string },
+) {
+  if (!order?.userId) return;
+  notifySafe(async () => {
+    await dispatchPushToFilter(
+      { role: "customer", userId: String(order.userId) },
+      template,
+      { type: "order", id: order.orderId, orderId: order.orderId },
+    );
+  });
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // Designer
 // ─────────────────────────────────────────────────────────────────────────
 
-/**
- * Assign Designer
- */
 export const assignDesigner = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -163,9 +168,7 @@ export const assignDesigner = async (req: Request, res: Response) => {
       });
     }
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -183,10 +186,8 @@ export const assignDesigner = async (req: Request, res: Response) => {
       });
     }
 
-    // Backward compatibility
     order.designer = designer;
 
-    // Production data
     production.designer.assignedTo = designer;
     production.designer.assignedAt = new Date();
     production.currentStage = "Designing";
@@ -222,9 +223,7 @@ export const startDesigning = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -250,9 +249,7 @@ export const startDesigning = async (req: Request, res: Response) => {
     }
 
     order.status = "Designing";
-
     production.currentStage = "Designing";
-
     production.designer.startedAt = new Date();
 
     addActivity(
@@ -267,30 +264,22 @@ export const startDesigning = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-
       message: "Design started successfully.",
-
       order,
     });
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-
       message: error.message,
     });
   }
 };
 
-/**
- * Complete Designing
- */
 export const completeDesigning = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -316,9 +305,7 @@ export const completeDesigning = async (req: Request, res: Response) => {
     }
 
     production.designer.completedAt = new Date();
-
     production.currentStage = "Printing";
-
     order.status = "Printing";
 
     addActivity(
@@ -329,28 +316,18 @@ export const completeDesigning = async (req: Request, res: Response) => {
       "Design completed"
     );
 
-    await employeeCompleted(
-      production.designer.assignedTo
-    );
-
-    await updateEmployeeWorkingStatus(
-      production.designer.assignedTo,
-      "designer"
-    );
-
+    await employeeCompleted(production.designer.assignedTo);
+    await updateEmployeeWorkingStatus(production.designer.assignedTo, "designer");
     await order.save();
 
     return res.status(200).json({
       success: true,
-
       message: "Design completed successfully.",
-
       order,
     });
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-
       message: error.message,
     });
   }
@@ -360,9 +337,6 @@ export const completeDesigning = async (req: Request, res: Response) => {
 // Printing
 // ─────────────────────────────────────────────────────────────────────────
 
-/**
- * Assign Printer
- */
 export const assignPrinter = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -375,9 +349,7 @@ export const assignPrinter = async (req: Request, res: Response) => {
       });
     }
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -397,7 +369,6 @@ export const assignPrinter = async (req: Request, res: Response) => {
 
     production.printing.assignedTo = printer;
     production.printing.assignedAt = new Date();
-
     production.currentStage = "Printing";
 
     addActivity(
@@ -409,7 +380,6 @@ export const assignPrinter = async (req: Request, res: Response) => {
     );
 
     await employeeAssigned(printer);
-
     await order.save();
 
     return res.status(200).json({
@@ -427,16 +397,11 @@ export const assignPrinter = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Start Printing
- */
 export const startPrinting = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -462,9 +427,7 @@ export const startPrinting = async (req: Request, res: Response) => {
     }
 
     order.status = "Printing";
-
     production.currentStage = "Printing";
-
     production.printing.startedAt = new Date();
 
     addActivity(
@@ -490,16 +453,11 @@ export const startPrinting = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Complete Printing
- */
 export const completePrinting = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -525,9 +483,7 @@ export const completePrinting = async (req: Request, res: Response) => {
     }
 
     production.printing.completedAt = new Date();
-
     production.currentStage = "Metalist";
-
     order.status = "Metalist";
 
     addActivity(
@@ -538,15 +494,8 @@ export const completePrinting = async (req: Request, res: Response) => {
       "Printing completed"
     );
 
-    await employeeCompleted(
-      production.printing.assignedTo
-    );
-
-    await updateEmployeeWorkingStatus(
-      production.printing.assignedTo,
-      "printing"
-    );
-
+    await employeeCompleted(production.printing.assignedTo);
+    await updateEmployeeWorkingStatus(production.printing.assignedTo, "printing");
     await order.save();
 
     return res.status(200).json({
@@ -566,9 +515,6 @@ export const completePrinting = async (req: Request, res: Response) => {
 // Metalist
 // ─────────────────────────────────────────────────────────────────────────
 
-/**
- * Assign Metalist
- */
 export const assignMetalist = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -581,9 +527,7 @@ export const assignMetalist = async (req: Request, res: Response) => {
       });
     }
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -603,7 +547,6 @@ export const assignMetalist = async (req: Request, res: Response) => {
 
     production.metalist.assignedTo = metalist;
     production.metalist.assignedAt = new Date();
-
     production.currentStage = "Metalist";
 
     addActivity(
@@ -615,7 +558,6 @@ export const assignMetalist = async (req: Request, res: Response) => {
     );
 
     await employeeAssigned(metalist);
-
     await order.save();
 
     return res.status(200).json({
@@ -633,16 +575,11 @@ export const assignMetalist = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Start Metal Work
- */
 export const startMetalWork = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -668,9 +605,7 @@ export const startMetalWork = async (req: Request, res: Response) => {
     }
 
     order.status = "Metalist";
-
     production.currentStage = "Metalist";
-
     production.metalist.startedAt = new Date();
 
     addActivity(
@@ -696,16 +631,11 @@ export const startMetalWork = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Complete Metal Work
- */
 export const completeMetalWork = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -731,9 +661,7 @@ export const completeMetalWork = async (req: Request, res: Response) => {
     }
 
     production.metalist.completedAt = new Date();
-
     production.currentStage = "Ceramist";
-
     order.status = "Ceramist";
 
     addActivity(
@@ -744,15 +672,8 @@ export const completeMetalWork = async (req: Request, res: Response) => {
       "Metal work completed"
     );
 
-    await employeeCompleted(
-      production.metalist.assignedTo
-    );
-
-    await updateEmployeeWorkingStatus(
-      production.metalist.assignedTo,
-      "metalist"
-    );
-
+    await employeeCompleted(production.metalist.assignedTo);
+    await updateEmployeeWorkingStatus(production.metalist.assignedTo, "metalist");
     await order.save();
 
     return res.status(200).json({
@@ -772,9 +693,6 @@ export const completeMetalWork = async (req: Request, res: Response) => {
 // Ceramist
 // ─────────────────────────────────────────────────────────────────────────
 
-/**
- * Assign Ceramist
- */
 export const assignCeramist = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -787,9 +705,7 @@ export const assignCeramist = async (req: Request, res: Response) => {
       });
     }
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -809,7 +725,6 @@ export const assignCeramist = async (req: Request, res: Response) => {
 
     production.ceramist.assignedTo = ceramist;
     production.ceramist.assignedAt = new Date();
-
     production.currentStage = "Ceramist";
 
     addActivity(
@@ -821,7 +736,6 @@ export const assignCeramist = async (req: Request, res: Response) => {
     );
 
     await employeeAssigned(ceramist);
-
     await order.save();
 
     return res.status(200).json({
@@ -839,16 +753,11 @@ export const assignCeramist = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Start Ceramist Work
- */
 export const startCeramist = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -874,9 +783,7 @@ export const startCeramist = async (req: Request, res: Response) => {
     }
 
     order.status = "Ceramist";
-
     production.currentStage = "Ceramist";
-
     production.ceramist.startedAt = new Date();
 
     addActivity(
@@ -902,16 +809,11 @@ export const startCeramist = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Complete Ceramist Work
- */
 export const completeCeramist = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findOne({
-      orderId,
-    });
+    const order = await Order.findOne({ orderId });
 
     if (!order) {
       return res.status(404).json({
@@ -937,9 +839,7 @@ export const completeCeramist = async (req: Request, res: Response) => {
     }
 
     production.ceramist.completedAt = new Date();
-
     production.currentStage = "QC";
-
     order.status = "QC";
 
     addActivity(
@@ -950,15 +850,8 @@ export const completeCeramist = async (req: Request, res: Response) => {
       "Ceramist work completed"
     );
 
-    await employeeCompleted(
-      production.ceramist.assignedTo
-    );
-
-    await updateEmployeeWorkingStatus(
-      production.ceramist.assignedTo,
-      "ceramist"
-    );
-
+    await employeeCompleted(production.ceramist.assignedTo);
+    await updateEmployeeWorkingStatus(production.ceramist.assignedTo, "ceramist");
     await order.save();
 
     return res.status(200).json({
@@ -978,9 +871,6 @@ export const completeCeramist = async (req: Request, res: Response) => {
 // QC
 // ─────────────────────────────────────────────────────────────────────────
 
-/**
- * Assign QC Employee
- */
 export const assignQC = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -1013,7 +903,6 @@ export const assignQC = async (req: Request, res: Response) => {
 
     production.qc.assignedTo = qc;
     production.qc.assignedAt = new Date();
-
     production.currentStage = "QC";
 
     addActivity(
@@ -1025,7 +914,6 @@ export const assignQC = async (req: Request, res: Response) => {
     );
 
     await employeeAssigned(qc);
-
     await order.save();
 
     return res.status(200).json({
@@ -1041,9 +929,6 @@ export const assignQC = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Start QC
- */
 export const StartQC = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -1074,9 +959,7 @@ export const StartQC = async (req: Request, res: Response) => {
     }
 
     order.status = "QC";
-
     production.currentStage = "QC";
-
     production.qc.startedAt = new Date();
 
     addActivity(
@@ -1102,9 +985,6 @@ export const StartQC = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Complete QC
- */
 export const completeQC = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -1135,9 +1015,7 @@ export const completeQC = async (req: Request, res: Response) => {
     }
 
     production.qc.completedAt = new Date();
-
     production.currentStage = "Dispatch";
-
     order.status = "Dispatch";
 
     addActivity(
@@ -1148,15 +1026,8 @@ export const completeQC = async (req: Request, res: Response) => {
       "QC completed"
     );
 
-    await employeeCompleted(
-      production.qc.assignedTo
-    );
-
-    await updateEmployeeWorkingStatus(
-      production.qc.assignedTo,
-      "qc"
-    );
-
+    await employeeCompleted(production.qc.assignedTo);
+    await updateEmployeeWorkingStatus(production.qc.assignedTo, "qc");
     await order.save();
 
     return res.status(200).json({
@@ -1176,9 +1047,6 @@ export const completeQC = async (req: Request, res: Response) => {
 // Dispatch
 // ─────────────────────────────────────────────────────────────────────────
 
-/**
- * Assign Dispatcher
- */
 export const assignDispatch = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -1211,7 +1079,6 @@ export const assignDispatch = async (req: Request, res: Response) => {
 
     production.dispatch.assignedTo = dispatcher;
     production.dispatch.assignedAt = new Date();
-
     production.currentStage = "Dispatch";
 
     addActivity(
@@ -1223,7 +1090,6 @@ export const assignDispatch = async (req: Request, res: Response) => {
     );
 
     await employeeAssigned(dispatcher);
-
     await order.save();
 
     return res.status(200).json({
@@ -1239,9 +1105,6 @@ export const assignDispatch = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Start Dispatch
- */
 export const startDispatch = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -1272,9 +1135,7 @@ export const startDispatch = async (req: Request, res: Response) => {
     }
 
     order.status = "Dispatch";
-
     production.currentStage = "Dispatch";
-
     production.dispatch.startedAt = new Date();
 
     addActivity(
@@ -1286,6 +1147,7 @@ export const startDispatch = async (req: Request, res: Response) => {
     );
 
     await order.save();
+    notifyOrderCustomer(order, PUSH_TEMPLATES.order_dispatched());
 
     return res.status(200).json({
       success: true,
@@ -1300,9 +1162,6 @@ export const startDispatch = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Complete Dispatch
- */
 export const completeDispatch = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -1333,9 +1192,7 @@ export const completeDispatch = async (req: Request, res: Response) => {
     }
 
     production.dispatch.completedAt = new Date();
-
     production.currentStage = "Delivered";
-
     order.status = "Delivered";
 
     addActivity(
@@ -1346,16 +1203,10 @@ export const completeDispatch = async (req: Request, res: Response) => {
       "Dispatch completed"
     );
 
-    await employeeCompleted(
-      production.dispatch.assignedTo
-    );
-
-    await updateEmployeeWorkingStatus(
-      production.dispatch.assignedTo,
-      "dispatch"
-    );
-
+    await employeeCompleted(production.dispatch.assignedTo);
+    await updateEmployeeWorkingStatus(production.dispatch.assignedTo, "dispatch");
     await order.save();
+    notifyOrderCustomer(order, PUSH_TEMPLATES.order_dispatched());
 
     return res.status(200).json({
       success: true,
@@ -1374,9 +1225,6 @@ export const completeDispatch = async (req: Request, res: Response) => {
 // Delivered
 // ─────────────────────────────────────────────────────────────────────────
 
-/**
- * Mark Delivered
- */
 export const markDelivered = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.params;
@@ -1390,6 +1238,7 @@ export const markDelivered = async (req: Request, res: Response) => {
       });
     }
 
+    const previousStatus = order.status;
     const production = ensureProduction(order);
 
     if (!production.dispatch.completedAt) {
@@ -1407,9 +1256,7 @@ export const markDelivered = async (req: Request, res: Response) => {
     }
 
     production.delivery.deliveredAt = new Date();
-
     production.currentStage = "Delivered";
-
     order.status = "Delivered";
 
     addActivity(
@@ -1422,10 +1269,11 @@ export const markDelivered = async (req: Request, res: Response) => {
 
     await order.save();
 
-    // =========================================================
-    // GENERATE & SEND PRODUCTION REPORT AFTER DELIVERY
-    // =========================================================
+    if (String(previousStatus || "").toLowerCase() !== "delivered") {
+      notifyOrderCustomer(order, PUSH_TEMPLATES.order_delivered());
+    }
 
+    // GENERATE & SEND PRODUCTION REPORT AFTER DELIVERY
     try {
       if (order.clinicEmail) {
         console.log("📄 Generating production report...");
