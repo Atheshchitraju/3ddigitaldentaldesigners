@@ -55,6 +55,5 @@ desktop.ini
 *.sw?
 
 # Local/private projects
-scanner-mobile/
 tracker-agent/
 WAP/

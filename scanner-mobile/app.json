@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "scanner-mobile",
+    "slug": "scanner-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/ddd-logo-circle.png",
+    "scheme": "scannermobile",
+    "userInterfaceStyle": "light",
+    "primaryColor": "#1B0636",
+    "ios": {
+      "icon": "./assets/brand/ddd-logo-circle.png"
+    },
+    "android": {
+      "package": "com.digitaldentaldesigners.scanner",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#1B0636",
+        "foregroundImage": "./assets/brand/ddd-logo-circle.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/brand/ddd-logo-circle.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1B0636",
+          "image": "./assets/brand/ddd-logo-circle.png",
+          "imageWidth": 280
+        }
+      ],
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 36
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": false
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "407efb26-69f0-4fb2-92b9-2927197cb2ad"
+      }
+    }
+  }
+}
