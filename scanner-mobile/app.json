@@ -55,7 +55,8 @@
           "locationWhenInUsePermission": "Allow scanner-mobile to use your location to show nearby clinics on the map."
         }
       ],
-      "expo-build-properties"
+      "expo-build-properties",
+      "./plugins/withWorkManagerKeepRules"
     ],
     "experiments": {
       "typedRoutes": true,
