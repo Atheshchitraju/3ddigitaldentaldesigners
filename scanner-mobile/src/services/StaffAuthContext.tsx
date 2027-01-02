@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { InteractionManager } from "react-native";
 import {
   StaffProfile,
   StaffType,
@@ -34,7 +33,7 @@ export function StaffAuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (status !== "authenticated" || !staffType) return;
 
-    const task = InteractionManager.runAfterInteractions(() => {
+    const timeout = setTimeout(() => {
       void staffAuthStorage
         .getToken()
         .then((savedToken) => {
@@ -49,9 +48,9 @@ export function StaffAuthProvider({ children }: { children: React.ReactNode }) {
         .catch((error) => {
           console.warn("Deferred staff push token registration skipped:", error);
         });
-    });
+    }, 0);
 
-    return () => task.cancel();
+    return () => clearTimeout(timeout);
   }, [profileId, staffType, status]);
 
   useEffect(() => {

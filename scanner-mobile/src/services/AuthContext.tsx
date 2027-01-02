@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { InteractionManager } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiRequestError, authApi, UpdateUserPayload, User } from "./api";
 import { authStorage } from "./authStorage";
@@ -26,7 +25,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (status !== "authenticated" || !userId) return;
 
-    const task = InteractionManager.runAfterInteractions(() => {
+    const timeout = setTimeout(() => {
       void authStorage
         .getToken()
         .then((token) => {
@@ -37,9 +36,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .catch((error) => {
           console.warn("Deferred push token registration skipped:", error);
         });
-    });
+    }, 0);
 
-    return () => task.cancel();
+    return () => clearTimeout(timeout);
   }, [status, userId]);
 
   useEffect(() => {
