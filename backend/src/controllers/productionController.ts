@@ -214,7 +214,7 @@ export const assignDesigner = async (req: Request, res: Response) => {
 
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -270,7 +270,7 @@ export const startDesigning = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -328,7 +328,7 @@ export const completeDesigning = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -392,7 +392,7 @@ export const assignPrinter = async (req: Request, res: Response) => {
 
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -448,7 +448,7 @@ export const startPrinting = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -506,7 +506,7 @@ export const completePrinting = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -570,7 +570,7 @@ export const assignMetalist = async (req: Request, res: Response) => {
 
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -626,7 +626,7 @@ export const startMetalWork = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -684,7 +684,7 @@ export const completeMetalWork = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -748,7 +748,7 @@ export const assignCeramist = async (req: Request, res: Response) => {
 
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -804,7 +804,7 @@ export const startCeramist = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -862,7 +862,7 @@ export const completeCeramist = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -924,7 +924,7 @@ export const assignQC = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -980,7 +980,7 @@ export const StartQC = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -1038,7 +1038,7 @@ export const completeQC = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -1100,7 +1100,7 @@ export const assignDispatch = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -1157,7 +1157,7 @@ export const startDispatch = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -1216,7 +1216,7 @@ export const completeDispatch = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -1303,7 +1303,7 @@ export const markDelivered = async (req: Request, res: Response) => {
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };

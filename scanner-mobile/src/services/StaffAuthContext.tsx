@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { InteractionManager } from "react-native";
 import {
   StaffProfile,
   StaffType,
@@ -28,6 +29,30 @@ export function StaffAuthProvider({ children }: { children: React.ReactNode }) {
   const [staffType, setStaffType] = useState<StaffType | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [profile, setProfile] = useState<StaffProfile | null>(null);
+  const profileId = profile?.id;
+
+  useEffect(() => {
+    if (status !== "authenticated" || !staffType) return;
+
+    const task = InteractionManager.runAfterInteractions(() => {
+      void staffAuthStorage
+        .getToken()
+        .then((savedToken) => {
+          if (savedToken) {
+            return registerPushToken(
+              staffType === "admin" ? "admin" : "agent",
+              savedToken,
+              profileId,
+            );
+          }
+        })
+        .catch((error) => {
+          console.warn("Deferred staff push token registration skipped:", error);
+        });
+    });
+
+    return () => task.cancel();
+  }, [profileId, staffType, status]);
 
   useEffect(() => {
     let mounted = true;
@@ -46,11 +71,6 @@ export function StaffAuthProvider({ children }: { children: React.ReactNode }) {
             setToken(savedToken);
             setProfile(savedProfile);
             setStatus("authenticated");
-            void registerPushToken(
-              savedType === "admin" ? "admin" : "agent",
-              savedToken,
-              savedProfile?.id,
-            );
           } else {
             setStaffType(null);
             setToken(null);
@@ -88,11 +108,6 @@ export function StaffAuthProvider({ children }: { children: React.ReactNode }) {
         setToken(nextToken);
         setProfile(nextProfile);
         setStatus("authenticated");
-        void registerPushToken(
-          nextType === "admin" ? "admin" : "agent",
-          nextToken,
-          nextProfile?.id,
-        );
       },
       signOut: async () => {
         const savedToken = token;

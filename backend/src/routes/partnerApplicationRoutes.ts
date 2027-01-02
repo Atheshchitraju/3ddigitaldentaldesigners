@@ -23,17 +23,7 @@ router.get("/test", (req, res) => {
 });
 
 // PUBLIC - Partner With Us
-router.post(
-  "/",
-  (req, res, next) => {
-    console.log("=================================");
-    console.log("PARTNER APPLICATION POST HIT");
-    console.log("BODY:", req.body);
-    console.log("=================================");
-    next();
-  },
-  createPartnerApplication
-);
+router.post("/", createPartnerApplication);
 
 // PUBLIC - Approved clinics for website
 router.get(

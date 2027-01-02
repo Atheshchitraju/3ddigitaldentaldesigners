@@ -42,8 +42,6 @@ export const sendWhatsAppMessage = async (
     console.log(finalNumber);
 
     console.log("Message:");
-    console.log(body);
-
     const message = await client.messages.create({
       from: process.env.TWILIO_WHATSAPP_NUMBER,
       to: finalNumber,
@@ -53,7 +51,7 @@ export const sendWhatsAppMessage = async (
     console.log("[WhatsApp] Message sent successfully");
     return message;
   } catch (error: any) {
-    console.warn("[WhatsApp] Failed (non-critical):", error.message);
+    console.warn("[WhatsApp] Message delivery failed (non-critical).");
     return null;
   }
 };

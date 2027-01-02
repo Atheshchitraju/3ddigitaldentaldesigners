@@ -113,7 +113,7 @@ export const registerUser = async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       message: "Server error",
-      error: error.message,
+      error: "Internal server error",
     });
   }
 };
@@ -173,7 +173,7 @@ export const loginUser = async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       message: "Server error",
-      error: error.message,
+      error: "Internal server error",
     });
   }
 };
@@ -362,7 +362,7 @@ export const forgotPassword = async (req: Request, res: Response) => {
         "If an account exists with this email, a password reset link has been sent.",
     });
   } catch (error: any) {
-    console.error("Forgot password error:", error);
+    console.error("Customer password reset email request failed.");
 
     return res.status(500).json({
       success: false,
@@ -421,7 +421,7 @@ export const resetPassword = async (req: Request, res: Response) => {
       message: "Password reset successfully",
     });
   } catch (error: any) {
-    console.error("Reset password error:", error);
+    console.error("Customer password reset failed.");
 
     return res.status(500).json({
       success: false,

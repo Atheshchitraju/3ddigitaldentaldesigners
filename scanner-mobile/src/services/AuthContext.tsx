@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { InteractionManager } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiRequestError, authApi, UpdateUserPayload, User } from "./api";
 import { authStorage } from "./authStorage";
@@ -20,6 +21,26 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [user, setUser] = useState<User | null>(null);
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (status !== "authenticated" || !userId) return;
+
+    const task = InteractionManager.runAfterInteractions(() => {
+      void authStorage
+        .getToken()
+        .then((token) => {
+          if (token) {
+            return registerPushToken("customer", token, userId);
+          }
+        })
+        .catch((error) => {
+          console.warn("Deferred push token registration skipped:", error);
+        });
+    });
+
+    return () => task.cancel();
+  }, [status, userId]);
 
   useEffect(() => {
     let mounted = true;
@@ -31,7 +52,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (token) {
           const response = await authApi.getCurrentUser(token);
           if (response.success && response.user) {
-            void registerPushToken("customer", token, response.user.id);
             if (mounted) {
               setUser(response.user);
               setStatus("authenticated");
@@ -74,7 +94,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await authStorage.saveToken(token);
         setUser(nextUser);
         setStatus("authenticated");
-        void registerPushToken("customer", token, nextUser.id);
       },
       signOut: async () => {
         const token = await authStorage.getToken();

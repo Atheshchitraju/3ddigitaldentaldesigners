@@ -316,7 +316,7 @@ export const approvePartnerApplication = async (
     return res.status(500).json({
       success: false,
       message: "Failed to approve partner application.",
-      error: error.message,
+      error: "Internal server error",
     });
   }
 };
@@ -373,7 +373,7 @@ export const rejectPartnerApplication = async (
     return res.status(500).json({
       success: false,
       message: "Failed to reject partner application.",
-      error: error.message,
+      error: "Internal server error",
     });
   }
 };

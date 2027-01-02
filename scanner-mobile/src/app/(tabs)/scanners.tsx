@@ -2156,7 +2156,7 @@ const ScannerCard = memo(function ScannerCard({
   isCompact,
 }: {
   scanner: Scanner;
-  onLocation: () => void;
+  onLocation: (scanner: Scanner) => void;
   isCompact: boolean;
 }) {
   const tone = getStatusTone(scanner.status);
@@ -2278,7 +2278,7 @@ const ScannerCard = memo(function ScannerCard({
 
       {/* Map CTA */}
       <Pressable
-        onPress={hasLocation ? onLocation : undefined}
+        onPress={hasLocation ? () => onLocation(scanner) : undefined}
         disabled={!hasLocation}
         style={({ pressed }) => [
           styles.locationButton,
@@ -2347,7 +2347,7 @@ export default function ScannersScreen() {
     }
   };
 
-  const openScannerLocation = async (scanner: Scanner) => {
+  const openScannerLocation = useCallback(async (scanner: Scanner) => {
     if (
       scanner.latitude === undefined ||
       scanner.longitude === undefined ||
@@ -2363,7 +2363,7 @@ export default function ScannersScreen() {
     } catch (err) {
       console.error("Map error:", err);
     }
-  };
+  }, []);
 
   const availableCount = useMemo(
     () => scanners.filter((s) => s.status === "Available").length,
@@ -2515,7 +2515,7 @@ export default function ScannersScreen() {
             <ScannerCard
               key={scanner._id || scanner.deviceId || index}
               scanner={scanner}
-              onLocation={() => openScannerLocation(scanner)}
+              onLocation={openScannerLocation}
               isCompact={isCompact}
             />
           ))}

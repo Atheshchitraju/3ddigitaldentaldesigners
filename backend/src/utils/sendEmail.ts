@@ -4,13 +4,10 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const sendPasswordResetEmail = async (email: string, name: string, resetToken: string) => {
     console.log("📧 Starting password reset email...");
-    console.log("📧 To:", email);
 
     const frontendUrl = process.env.FRONTEND_URL || "https://digitaldentaldesigners.in";
 
     const resetUrl = `${frontendUrl}/employee/reset-password?token=${resetToken}`;
-
-    console.log("🔗 Reset URL:", resetUrl);
 
     try {
         const { data, error } = await resend.emails.send({
@@ -72,7 +69,7 @@ export const sendPasswordResetEmail = async (email: string, name: string, resetT
         });
 
         if (error) {
-            console.error("❌ Resend error:", error);
+            console.error("Password reset email provider returned an error.");
             throw error;
         }
 
@@ -81,8 +78,7 @@ export const sendPasswordResetEmail = async (email: string, name: string, resetT
 
         return data;
     } catch (error) {
-        console.error("❌ EMAIL SEND FAILED:");
-        console.error(error);
+        console.error("Password reset email delivery failed.");
 
         throw error;
     }
@@ -106,16 +102,12 @@ export const sendOrderConfirmationEmail = async (
 ) => {
     // console.log("sendOrderConfirmationEmail FUNCTION ENTERED");
     console.log("📧 Starting order confirmation email...");
-    console.log("📧 To:", email);
-    console.log("📧 Order ID:", orderId);
 
     const frontendUrl =
         process.env.FRONTEND_URL || "https://digitaldentaldesigners.in";
 
     const trackingUrl =
         `${frontendUrl}/track-order/${encodeURIComponent(orderId)}`;
-
-    console.log("🔗 Tracking URL:", trackingUrl);
 
     try {
         // console.log("CALLING RESEND");
@@ -322,7 +314,7 @@ export const sendOrderConfirmationEmail = async (
         });
 
         if (error) {
-            console.error("❌ Resend order email error:", error);
+            console.error("Order confirmation email provider returned an error.");
             throw error;
         }
 
@@ -331,8 +323,7 @@ export const sendOrderConfirmationEmail = async (
 
         return data;
     } catch (error) {
-        console.error("❌ ORDER EMAIL SEND FAILED:");
-        console.error(error);
+        console.error("Order confirmation email delivery failed.");
 
         throw error;
     }
@@ -385,8 +376,7 @@ export const sendProductionReportEmail = async (
     });
 
     if (error) {
-        console.error("❌ Resend production report error:");
-        console.error(error);
+        console.error("Production report email provider returned an error.");
 
         throw error;
     }
@@ -402,7 +392,6 @@ export const sendUserPasswordResetEmail = async (
   resetToken: string,
 ) => {
   console.log("📧 Starting customer password reset email...");
-  console.log("📧 To:", email);
 
   const frontendUrl =
     process.env.FRONTEND_URL ||
@@ -410,8 +399,6 @@ export const sendUserPasswordResetEmail = async (
 
   const resetUrl =
     `${frontendUrl}/reset-password?token=${resetToken}`;
-
-  console.log("🔗 Customer Reset URL:", resetUrl);
 
   try {
     const { data, error } = await resend.emails.send({
@@ -479,10 +466,7 @@ export const sendUserPasswordResetEmail = async (
     });
 
     if (error) {
-      console.error(
-        "❌ Resend customer password reset error:",
-        error,
-      );
+      console.error("Customer password reset email provider returned an error.");
       throw error;
     }
 
@@ -491,8 +475,7 @@ export const sendUserPasswordResetEmail = async (
 
     return data;
   } catch (error) {
-    console.error("❌ CUSTOMER PASSWORD RESET EMAIL FAILED:");
-    console.error(error);
+    console.error("Customer password reset email delivery failed.");
 
     throw error;
   }

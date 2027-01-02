@@ -6,6 +6,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 import { API_BASE_URL } from "./api";
+import { fetchWithTimeout } from "./http";
 
 const PUSH_TOKEN_KEY = "@ddd_expo_push_token";
 
@@ -100,7 +101,7 @@ export async function registerPushToken(
     const token = await getOrCreateExpoPushToken();
     if (!token) return;
 
-    await fetch(`${API_BASE_URL}/notifications/register`, {
+    await fetchWithTimeout(`${API_BASE_URL}/notifications/register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -127,7 +128,7 @@ export async function unregisterPushToken(
     const token = await getSavedPushToken();
     if (!token) return;
 
-    await fetch(`${API_BASE_URL}/notifications/unregister`, {
+    await fetchWithTimeout(`${API_BASE_URL}/notifications/unregister`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -169,25 +170,38 @@ function navigateFromNotificationData(data?: NotificationPayloadData): void {
 
 export function subscribeToNotificationTaps(): () => void {
   const handleResponse = (response: Notifications.NotificationResponse) => {
-    const data = response.notification.request.content.data as
-      | NotificationPayloadData
-      | undefined;
-    navigateFromNotificationData(data);
+    try {
+      const data = response.notification.request.content.data as
+        | NotificationPayloadData
+        | undefined;
+      navigateFromNotificationData(data);
+    } catch (error) {
+      console.warn("Notification tap navigation failed:", error);
+    }
   };
 
   if (!handledInitialResponse) {
     handledInitialResponse = true;
-    void Notifications.getLastNotificationResponseAsync().then((lastResponse) => {
-      if (lastResponse) {
-        handleResponse(lastResponse);
-      }
-    });
+    Notifications.getLastNotificationResponseAsync()
+      .then((lastResponse) => {
+        if (lastResponse) {
+          handleResponse(lastResponse);
+        }
+      })
+      .catch((error) => {
+        console.warn("Initial notification response unavailable:", error);
+      });
   }
 
-  const subscription =
-    Notifications.addNotificationResponseReceivedListener(handleResponse);
+  try {
+    const subscription =
+      Notifications.addNotificationResponseReceivedListener(handleResponse);
 
-  return () => {
-    subscription.remove();
-  };
+    return () => {
+      subscription.remove();
+    };
+  } catch (error) {
+    console.warn("Notification tap listener setup failed:", error);
+    return () => {};
+  }
 }

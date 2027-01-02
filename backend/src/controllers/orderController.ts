@@ -230,7 +230,7 @@ Please check admin dashboard.`,
 
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -311,7 +311,7 @@ export const getOrders = async (req: Request, res: Response) => {
 
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -343,7 +343,7 @@ export const getOrderById = async (req: Request, res: Response) => {
 
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request failed. Please try again later.",
     });
   }
 };
@@ -654,8 +654,8 @@ Thank you for choosing 3D Digital Dental Designers Lab.`;
 
     res.status(500).json({
       success: false,
-      message: error.message,
-      error: error,
+      message: "Request failed. Please try again later.",
+      error: "Internal server error",
     });
   }
 };

@@ -83,7 +83,7 @@ export const getEmployeeDashboard = async (
     } catch (error: any) {
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Request failed. Please try again later.",
         });
     }
 };

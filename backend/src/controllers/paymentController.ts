@@ -23,9 +23,6 @@ export const createRazorpayOrder = async (req: Request, res: Response) => {
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
     };
-    console.log(process.env.RAZORPAY_KEY_ID);
-    console.log(process.env.RAZORPAY_KEY_SECRET);
-
     const razorpayOrder = await razorpay.orders.create(options);
 
     // Save Razorpay Order ID in DB
@@ -41,12 +38,12 @@ export const createRazorpayOrder = async (req: Request, res: Response) => {
       razorpayOrder,
     });
   } catch (error: any) {
-    console.error("Create Razorpay Order Error:", error);
+    console.error("Create Razorpay Order failed.");
 
     res.status(500).json({
       success: false,
       message: "Failed to create Razorpay order",
-      error: error.message,
+      error: "Internal server error",
     });
   }
 };
@@ -104,12 +101,12 @@ export const verifyPayment = async (req: Request, res: Response) => {
       order: updatedOrder,
     });
   } catch (error: any) {
-    console.error("Verify Payment Error:", error);
+    console.error("Payment verification failed.");
 
     res.status(500).json({
       success: false,
       message: "Payment verification failed",
-      error: error.message,
+      error: "Internal server error",
     });
   }
 };
@@ -148,12 +145,12 @@ export const markOrderAsPaid = async (req: Request, res: Response) => {
       order: updatedOrder,
     });
   } catch (error: any) {
-    console.error("Mark Paid Error:", error);
+    console.error("Marking order as paid failed.");
 
     res.status(500).json({
       success: false,
       message: "Failed to mark order as paid",
-      error: error.message,
+      error: "Internal server error",
     });
   }
 };

@@ -1,3 +1,4 @@
+import { Text, View } from "react-native";
 import "../../global.css";
 import { Stack, router, useSegments } from "expo-router";
 import { useEffect } from "react";
@@ -134,5 +135,31 @@ export default function RootLayout() {
         <ProtectedNavigation />
       </StaffAuthProvider>
     </AuthProvider>
+  );
+}
+export function ErrorBoundary({ error }: { error: Error }) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        padding: 24,
+        backgroundColor: "#1B0636",
+      }}
+    >
+      <Text
+        style={{
+          color: "#FFFFFF",
+          fontSize: 18,
+          fontWeight: "700",
+          marginBottom: 8,
+        }}
+      >
+        Startup Error
+      </Text>
+      <Text style={{ color: "#E9D5FF", fontSize: 14 }}>
+        {error.message || String(error)}
+      </Text>
+    </View>
   );
 }

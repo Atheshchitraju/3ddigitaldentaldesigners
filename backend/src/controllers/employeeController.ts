@@ -58,7 +58,7 @@ export const createEmployee = async (req: Request, res: Response) => {
     } catch (error: any) {
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Request failed. Please try again later.",
         });
     }
 };
@@ -90,7 +90,7 @@ export const getEmployees = async (req: Request, res: Response) => {
     } catch (error: any) {
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Request failed. Please try again later.",
         });
     }
 };
@@ -110,7 +110,7 @@ export const deleteEmployee = async (req: Request, res: Response) => {
         return res.status(500).json({
             success: false,
 
-            message: error.message,
+            message: "Request failed. Please try again later.",
         });
     }
 };
@@ -142,7 +142,7 @@ export const toggleEmployee = async (req: Request, res: Response) => {
         return res.status(500).json({
             success: false,
 
-            message: error.message,
+            message: "Request failed. Please try again later.",
         });
     }
 };

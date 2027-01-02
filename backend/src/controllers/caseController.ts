@@ -12,7 +12,7 @@ export const createCase = async (req: Request, res: Response) => {
   } catch (error: any) {
   res.status(500).json({
     success: false,
-    message: error.message,
+    message: "Request failed. Please try again later.",
   });
 }
 };
@@ -49,7 +49,7 @@ export const updateCaseStatus = async (req: Request, res: Response) => {
   }catch (error: any) {
   res.status(500).json({
     success: false,
-    message: error.message,
+    message: "Request failed. Please try again later.",
   });
 }
 };

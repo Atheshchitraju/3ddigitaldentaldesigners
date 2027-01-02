@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Booking } from "../types/booking";
 import { authStorage } from "./authStorage";
+import { fetchJsonWithTimeout } from "./http";
 
 export type { Booking } from "../types/booking";
 
@@ -94,7 +95,7 @@ function getApiBaseUrl() {
 export const API_BASE_URL = getApiBaseUrl();
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${getApiBaseUrl()}${endpoint}`, {
+  const response = await fetchJsonWithTimeout(`${getApiBaseUrl()}${endpoint}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",

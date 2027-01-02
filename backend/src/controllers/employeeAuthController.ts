@@ -166,7 +166,7 @@ export const getLoggedEmployee = async (req: Request, res: Response) => {
     } catch (error: any) {
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Request failed. Please try again later.",
         });
     }
 };
@@ -312,7 +312,7 @@ export const getEmployeeDashboard = async (
     } catch (error: any) {
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Request failed. Please try again later.",
         });
     }
 };
@@ -372,7 +372,7 @@ export const forgotPassword = async (
         });
 
     } catch (error: any) {
-        console.error("Forgot password error:", error);
+        console.error("Employee password reset email request failed.");
 
         return res.status(500).json({
             success: false,
@@ -430,7 +430,7 @@ export const resetPassword = async (
         });
 
     } catch (error: any) {
-        console.error("Reset password error:", error);
+        console.error("Employee password reset failed.");
 
         return res.status(500).json({
             success: false,

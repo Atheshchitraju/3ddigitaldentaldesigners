@@ -37,7 +37,7 @@ export const loginAdmin = async (req: Request, res: Response) => {
     res.status(500).json({
       success: false,
       message: "Server error",
-      error: error.message,
+      error: "Internal server error",
     });
   }
 };
